@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woofswap - Swap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="https://www.woofswap.finance/image/tokens/GT.png">
+    <style>
+        /* Existing CSS remains unchanged */
+        :root {
+            --primary-color: #ff9100;
+            --secondary-color: #ff6f61;
+            --gradient-bg: linear-gradient(180deg, #1e1e2f 0%, #2a2a3d 100%);
+            --card-bg: #2c2f48;
+            --input-bg: #373b5c;
+            --text-color: #ffffff;
+            --border-radius: 15px;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            position: relative;
+        }
+        .header {
+            background: linear-gradient(90deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            padding: 12px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .connect-section button {
+            padding: 12px;
+            background: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.2s;
+            margin-bottom: 10px;
+        }
+        .connect-section button:hover { background: #e68a00; }
+        .swap-box {
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #ff9100;
+        }
+        .token-select {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .token-select div {
+            display: flex;
+            align-items: center;
+        }
+        .token-select img {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background: var(--input-bg);
+            border: none;
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 1em;
+            text-align: right;
+        }
+        .percentage-buttons {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .percentage-buttons button {
+            padding: 5px 10px;
+            background: #4a4f7a;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: var(--text-color);
+            flex: 1;
+        }
+        .percentage-buttons button:hover { background: #5a5f8a; }
+        .switch-button {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .switch-button button {
+            padding: 10px;
+            background: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .swap-button {
+            padding: 15px;
+            background: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .swap-button:disabled {
+            background: #4a4f7a;
+            cursor: not-allowed;
+        }
+        .swap-button:hover:not(:disabled), .switch-button button:hover { background: #e68a00; }
+        .status {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        .slippage-info, .swap-note {
+            font-size: 0.9em;
+            color: #ff9100;
+            margin-top: 5px;
+            text-align: left;
+        }
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 5px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            .header { font-size: 1.1em; }
+            .percentage-buttons button { padding: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">Woofswap</div>
+        <div class="connect-section">
+            <button id="connectWalletButton">Connect Wallet</button>
+            <div id="networkStatus" class="status">Click to connect...</div>
+        </div>
+        <div class="swap-box">
+            <div class="balance-row">
+                <span>From</span>
+                <span id="fromBalance">Balance: 0</span>
+            </div>
+            <div class="token-select" id="fromToken">
+                <div>
+                    <img src="https://www.woofswap.finance/image/tokens/GT.png" alt="GT">
+                    <span id="fromTokenSymbol">GT</span>
+                </div>
+                <span></span>
+            </div>
+            <input type="number" id="fromAmount" placeholder="0.0" step="0.01" oninput="calculateOutput()">
+            <div class="percentage-buttons">
+                <button onclick="setPercentage(25)">25%</button>
+                <button onclick="setPercentage(50)">50%</button>
+                <button onclick="setPercentage(75)">75%</button>
+                <button onclick="setPercentage(100)">MAX</button>
+            </div>
+        </div>
+        <div class="switch-button">
+            <button onclick="switchTokens()">↓↑</button>
+        </div>
+        <div class="swap-box">
+            <div class="balance-row">
+                <span>To</span>
+                <span id="toBalance">Balance: 0</span>
+            </div>
+            <div class="token-select" id="toToken">
+                <div>
+                    <img src="https://www.woofswap.finance/image/tokens/gdog.png" alt="GDOG">
+                    <span>GDOG</span>
+                </div>
+                <span></span>
+            </div>
+            <div class="slippage-info">Default Slippage: 0.5%</div>
+            <div class="swap-note" id="swapNote">Amount automatically calculated by Woofswap</div>
+        </div>
+        <button class="swap-button" id="swapButton" onclick="swapTokens()">Swap</button>
+    </div>
+
+    <!-- Add Web3Modal and WalletConnect dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.7.0/dist/web3.min.js"></script>
+    <script src="https://unpkg.com/@web3modal/standalone@2.4.1/dist/web3modal.umd.min.js"></script>
+    <script src="https://unpkg.com/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+
+    <script>
+        const tokens = [
+            { address: "0xA037355662d34D9B57dE209E22544a4862F5A30c", symbol: "GDOG", logo: "https://www.woofswap.finance/image/tokens/gdog.png" }
+        ];
+        const GDOGToken = tokens[0];
+        const GTToken = { address: "0x6803b8E93b13941F6B73b82E324B80251B3dE338", symbol: "GT", logo: "https://www.woofswap.finance/image/tokens/GT.png", isNative: true };
+        const routerAddress = "0x5c005d074E25b89db97A32087C06D154D8CB2D5b";
+        const factoryAddress = "0xc850D2Ae73Cb81E2B74341534094BCcb4a366c24";
+        const wethAddress = "0x6803b8E93b13941F6B73b82E324B80251B3dE338";
+        const routerAbi = [
+            {"inputs":[{"internalType":"uint256","name":"amountIn","type":"uint256"},{"internalType":"uint256","name":"amountOutMin","type":"uint256"},{"internalType":"address","name":"tokenFrom","type":"address"},{"internalType":"address","name":"tokenTo","type":"address"},{"internalType":"bool","name":"stable","type":"bool"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"deadline","type":"uint256"}],"name":"swapExactTokensForTokensSimple","outputs":[{"internalType":"uint256[]","name":"amounts","type":"uint256[]"}],"stateMutability":"nonpayable","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"amountIn","type":"uint256"},{"internalType":"uint256","name":"amountOutMin","type":"uint256"},{"components":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"bool","name":"stable","type":"bool"}],"internalType":"struct Router.route[]","name":"routes","type":"tuple[]"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"deadline","type":"uint256"}],"name":"swapExactTokensForTokensSupportingFeeOnTransferTokens","outputs":[],"stateMutability":"nonpayable","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"amountOutMin","type":"uint256"},{"components":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"bool","name":"stable","type":"bool"}],"internalType":"struct Router.route[]","name":"routes","type":"tuple[]"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"deadline","type":"uint256"}],"name":"swapExactETHForTokensSupportingFeeOnTransferTokens","outputs":[],"stateMutability":"payable","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"amountIn","type":"uint256"},{"internalType":"uint256","name":"amountOutMin","type":"uint256"},{"components":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"bool","name":"stable","type":"bool"}],"internalType":"struct Router.route[]","name":"routes","type":"tuple[]"},{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"deadline","type":"uint256"}],"name":"swapExactTokensForETHSupportingFeeOnTransferTokens","outputs":[],"stateMutability":"nonpayable","type":"function"},
+            {"inputs":[{"internalType":"uint256","name":"amountIn","type":"uint256"},{"components":[{"internalType":"address","name":"from","type":"address"},{"internalType":"address","name":"to","type":"address"},{"internalType":"bool","name":"stable","type":"bool"}],"internalType":"struct Router.route[]","name":"routes","type":"tuple[]"}],"name":"getAmountsOut","outputs":[{"internalType":"uint256[]","name":"amounts","type":"uint256[]"}],"stateMutability":"view","type":"function"}
+        ];
+        const factoryAbi = [
+            {"inputs":[{"internalType":"address","name":"tokenA","type":"address"},{"internalType":"address","name":"tokenB","type":"address"},{"internalType":"bool","name":"stable","type":"bool"}],"name":"getPair","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"}
+        ];
+        const pairAbi = [
+            {"inputs":[],"name":"getReserves","outputs":[{"internalType":"uint256","name":"reserve0","type":"uint256"},{"internalType":"uint256","name":"reserve1","type":"uint256"},{"internalType":"uint32","name":"blockTimestampLast","type":"uint32"}],"stateMutability":"view","type":"function"},
+            {"inputs":[],"name":"token0","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+            {"inputs":[],"name":"token1","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+            {"inputs":[],"name":"stable","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"}
+        ];
+        const erc20Abi = [
+            {"constant":true,"inputs":[{"name":"_owner","type":"address"}],"name":"balanceOf","outputs":[{"name":"balance","type":"uint256"}],"type":"function"},
+            {"constant":false,"inputs":[{"name":"_spender","type":"address"},{"name":"_value","type":"uint256"}],"name":"approve","outputs":[{"name":"success","type":"bool"}],"type":"function"},
+            {"constant":true,"inputs":[{"name":"_owner","type":"address"},{"name":"_spender","type":"address"}],"name":"allowance","outputs":[{"name":"remaining","type":"uint256"}],"type":"function"}
+        ];
+        const GateLayer = {
+            chainId: 10088,
+            chainName: 'Gate Layer',
+            nativeCurrency: { name: 'GT', symbol: 'GT', decimals: 18 },
+            rpcUrls: ['https://gatelayer-mainnet.gatenode.cc'],
+            blockExplorerUrls: ['https://www.gatescan.org/gatelayer']
+        };
+        let web3, account, router, factory, provider, web3Modal;
+        let fromToken = GTToken;
+        let toToken = GDOGToken;
+        let fromBalance = '0';
+        let isFromGT = true;
+        let isApproving = false;
+        const defaultSlippage = 0.005;
+        const maxPriceImpact = 0.5;
+
+        // Initialize Web3Modal
+        async function initializeWeb3Modal() {
+            const providerOptions = {
+                walletconnect: {
+                    package: window.WalletConnectProvider.default,
+                    options: {
+                        rpc: {
+                            10088: 'https://gatelayer-mainnet.gatenode.cc'
+                        },
+                        chainId: 10088
+                    }
+                }
+            };
+
+            web3Modal = new window.Web3Modal.default({
+                cacheProvider: true,
+                providerOptions,
+                theme: 'dark'
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeWeb3Modal();
+            document.getElementById('connectWalletButton').addEventListener('click', connectWallet);
+            setupWalletListeners();
+        });
+
+        async function connectWallet() {
+            const status = document.getElementById('networkStatus');
+            const connectButton = document.getElementById('connectWalletButton');
+            try {
+                connectButton.disabled = true;
+                status.innerText = "Connecting...";
+                
+                // Connect using Web3Modal
+                provider = await web3Modal.connect();
+                web3 = new Web3(provider);
+                const accounts = await web3.eth.getAccounts();
+                if (!accounts.length) throw new Error("No accounts found. Please unlock your wallet.");
+                account = accounts[0];
+                await switchToGateLayer();
+                router = new web3.eth.Contract(routerAbi, routerAddress);
+                factory = new web3.eth.Contract(factoryAbi, factoryAddress);
+                updateUIAfterConnect();
+                await updateBalances();
+            } catch (error) {
+                status.innerText = "Failed: " + error.message;
+                console.error(error);
+                resetUI();
+            } finally {
+                connectButton.disabled = false;
+            }
+        }
+
+        async function switchToGateLayer() {
+            const chainId = await web3.eth.getChainId();
+            if (Number(chainId) !== 10088) {
+                try {
+                    await provider.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: "0x2768" }]
+                    });
+                } catch (switchError) {
+                    if (switchError.code === 4902) {
+                        await provider.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [GateLayer]
+                        });
+                    } else {
+                        throw switchError;
+                    }
+                }
+            }
+        }
+
+        function updateUIAfterConnect() {
+            const connectButton = document.getElementById('connectWalletButton');
+            const status = document.getElementById('networkStatus');
+            connectButton.textContent = `Connected: ${account.slice(0, 6)}...${account.slice(-4)}`;
+            status.innerText = "Connected to GateLayer";
+        }
+
+        function resetUI() {
+            const connectButton = document.getElementById('connectWalletButton');
+            const status = document.getElementById('networkStatus');
+            connectButton.textContent = "Connect Wallet";
+            status.innerText = "Click to connect...";
+            if (web3Modal) {
+                web3Modal.clearCachedProvider();
+            }
+        }
+
+        function setupWalletListeners() {
+            if (!provider) return;
+            provider.on('accountsChanged', async (newAccounts) => {
+                if (newAccounts.length) {
+                    account = newAccounts[0];
+                    if (web3) {
+                        await switchToGateLayer();
+                        router = new web3.eth.Contract(routerAbi, routerAddress);
+                        factory = new web3.eth.Contract(factoryAbi, factoryAddress);
+                        updateUIAfterConnect();
+                        await updateBalances();
+                    } else {
+                        await connectWallet();
+                    }
+                } else {
+                    web3 = null;
+                    account = null;
+                    router = null;
+                    factory = null;
+                    provider = null;
+                    resetUI();
+                }
+            });
+            provider.on('chainChanged', async (chainId) => {
+                if (parseInt(chainId, 16) !== 10088) {
+                    web3 = null;
+                    account = null;
+                    router = null;
+                    factory = null;
+                    provider = null;
+                    resetUI();
+                    document.getElementById('networkStatus').innerText = "Wrong network. Reconnect to GateLayer.";
+                } else if (account) {
+                    await connectWallet();
+                }
+            });
+            provider.on('disconnect', () => {
+                web3 = null;
+                account = null;
+                router = null;
+                factory = null;
+                provider = null;
+                resetUI();
+            });
+        }
+
+        async function updateBalances() {
+            if (!web3 || !account) return;
+            if (fromToken.isNative) {
+                fromBalance = await web3.eth.getBalance(account);
+                document.getElementById('fromBalance').innerText = `Balance: ${web3.utils.fromWei(fromBalance, 'ether')}`;
+            } else {
+                const tokenContract = new web3.eth.Contract(erc20Abi, fromToken.address);
+                fromBalance = await tokenContract.methods.balanceOf(account).call();
+                document.getElementById('fromBalance').innerText = `Balance: ${web3.utils.fromWei(fromBalance, 'ether')}`;
+            }
+            if (toToken) {
+                let toBalance;
+                if (toToken.isNative) {
+                    toBalance = await web3.eth.getBalance(account);
+                } else {
+                    const toTokenContract = new web3.eth.Contract(erc20Abi, toToken.address);
+                    toBalance = await toTokenContract.methods.balanceOf(account).call();
+                }
+                document.getElementById('toBalance').innerText = `Balance: ${web3.utils.fromWei(toBalance, 'ether')}`;
+            }
+        }
+
+        function switchTokens() {
+            if (!toToken) {
+                document.getElementById('networkStatus').innerText = "Please select a token to swap to.";
+                return;
+            }
+            isFromGT = !isFromGT;
+            [fromToken, toToken] = [toToken, fromToken];
+            document.getElementById('fromToken').innerHTML = `<div><img src="${fromToken.logo}" alt="${fromToken.symbol}"><span id="fromTokenSymbol">${fromToken.symbol}</span></div><span></span>`;
+            document.getElementById('toToken').innerHTML = `<div><img src="${toToken.logo}" alt="${toToken.symbol}"><span>${toToken.symbol}</span></div><span></span>`;
+            updateBalances();
+            calculateOutput();
+        }
+
+        function setPercentage(percentage) {
+            if (!fromBalance || !web3) {
+                document.getElementById('networkStatus').innerText = "Please connect wallet first.";
+                return;
+            }
+            let amount;
+            if (percentage === 100) {
+                amount = web3.utils.fromWei(fromBalance, 'ether');
+            } else {
+                amount = web3.utils.fromWei(fromBalance, 'ether') * (percentage / 100);
+            }
+            if (percentage === 100 && fromToken.isNative) {
+                amount = Math.max(0, amount - 0.01);
+            }
+            document.getElementById('fromAmount').value = amount.toString();
+            calculateOutput();
+        }
+
+        async function calculateOutput() {
+            const amountIn = document.getElementById('fromAmount').value;
+            const swapNote = document.getElementById('swapNote');
+            if (!web3 || !account || !toToken || !amountIn || amountIn <= 0) {
+                swapNote.innerHTML = 'Amount automatically calculated by Woofswap';
+                return;
+            }
+            let amountInWei;
+            try {
+                amountInWei = web3.utils.toBN(web3.utils.toWei(amountIn, 'ether'));
+            } catch (error) {
+                swapNote.innerHTML = 'Invalid amount entered.';
+                return;
+            }
+            swapNote.innerHTML = `Estimated output: <span class="spinner"></span>`;
+            try {
+                let bestOutput = web3.utils.toBN('0');
+                for (const stable of [true, false]) {
+                    const pairAddress = await factory.methods.getPair(fromToken.address, toToken.address, stable).call();
+                    if (pairAddress !== '0x0000000000000000000000000000000000000000') {
+                        const routes = [{ from: fromToken.address, to: toToken.address, stable }];
+                        const amounts = await router.methods.getAmountsOut(amountInWei, routes).call();
+                        const output = web3.utils.toBN(amounts[amounts.length - 1]);
+                        if (output.gt(bestOutput)) {
+                            bestOutput = output;
+                        }
+                    }
+                }
+                if (bestOutput.eq(web3.utils.toBN('0'))) {
+                    swapNote.innerHTML = 'No valid trading pair found.';
+                    return;
+                }
+                const outputEther = parseFloat(web3.utils.fromWei(bestOutput, 'ether'));
+                swapNote.innerHTML = `Estimated output: ${outputEther.toFixed(6)} ${toToken.symbol}`;
+            } catch (error) {
+                console.error("Error calculating output:", error);
+                swapNote.innerHTML = 'Error calculating output.';
+            }
+        }
+
+        async function approveToken(tokenAddress, amount) {
+            if (tokenAddress === wethAddress && fromToken.isNative) return;
+            const tokenContract = new web3.eth.Contract(erc20Abi, tokenAddress);
+            const allowance = await tokenContract.methods.allowance(account, routerAddress).call();
+            if (web3.utils.toBN(allowance).lt(web3.utils.toBN(amount))) {
+                const swapButton = document.getElementById('swapButton');
+                isApproving = true;
+                swapButton.textContent = "Authorizing...";
+                swapButton.disabled = true;
+                await tokenContract.methods.approve(routerAddress, amount).send({ from: account });
+                document.getElementById('networkStatus').innerText = "Token approved";
+                isApproving = false;
+                swapButton.textContent = "Swap";
+                swapButton.disabled = false;
+            }
+        }
+
+        async function swapTokens() {
+            const status = document.getElementById('networkStatus');
+            const swapButton = document.getElementById('swapButton');
+            if (isApproving) return;
+            if (!web3 || !account || !toToken) {
+                status.innerText = "Please connect wallet and select tokens.";
+                return;
+            }
+            const amountIn = document.getElementById('fromAmount').value;
+            if (!amountIn || amountIn <= 0) {
+                status.innerText = "Please enter a valid amount.";
+                return;
+            }
+            let amountInWei;
+            try {
+                amountInWei = web3.utils.toBN(web3.utils.toWei(amountIn, 'ether'));
+            } catch (error) {
+                status.innerText = "Invalid amount entered.";
+                console.error("Amount conversion error:", error);
+                return;
+            }
+            if (!fromToken.isNative) {
+                const tokenContract = new web3.eth.Contract(erc20Abi, fromToken.address);
+                const tokenBalance = await tokenContract.methods.balanceOf(account).call();
+                if (web3.utils.toBN(tokenBalance).lt(amountInWei)) {
+                    status.innerText = "Insufficient token balance.";
+                    return;
+                }
+            }
+            const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
+            let bestStable = false;
+            let bestOutput = web3.utils.toBN('0');
+            let routes;
+            try {
+                for (const stable of [true, false]) {
+                    const pairAddress = await factory.methods.getPair(fromToken.address, toToken.address, stable).call();
+                    if (pairAddress !== '0x0000000000000000000000000000000000000000') {
+                        const tempRoutes = [{ from: fromToken.address, to: toToken.address, stable }];
+                        const amounts = await router.methods.getAmountsOut(amountInWei, tempRoutes).call();
+                        const output = web3.utils.toBN(amounts[amounts.length - 1]);
+                        if (output.gt(bestOutput)) {
+                            bestOutput = output;
+                            bestStable = stable;
+                            routes = tempRoutes;
+                        }
+                    }
+                }
+                if (bestOutput.eq(web3.utils.toBN('0')) || !routes) {
+                    status.innerText = "No valid trading pair found.";
+                    return;
+                }
+                const pairAddress = await factory.methods.getPair(fromToken.address, toToken.address, bestStable).call();
+                const pairContract = new web3.eth.Contract(pairAbi, pairAddress);
+                const reserves = await pairContract.methods.getReserves().call();
+                const token0 = await pairContract.methods.token0().call();
+                const reserveFrom = token0 === fromToken.address ? reserves.reserve0 : reserves.reserve1;
+                const reserveTo = token0 === fromToken.address ? reserves.reserve1 : reserves.reserve0;
+                const reserveFromBN = web3.utils.toBN(reserveFrom);
+                const reserveToBN = web3.utils.toBN(reserveTo);
+                const priceImpact = amountInWei.mul(web3.utils.toBN(100)).div(reserveFromBN.add(amountInWei));
+                if (priceImpact.gt(web3.utils.toBN(maxPriceImpact * 100))) {
+                    status.innerText = `Price impact too high (${priceImpact.toString()}%).`;
+                    return;
+                }
+                if (bestOutput.gt(reserveToBN)) {
+                    status.innerText = `Insufficient liquidity in pool.`;
+                    return;
+                }
+                const slippageFactor = web3.utils.toBN(1000 - defaultSlippage * 1000);
+                const amountOutMin = bestOutput.mul(slippageFactor).div(web3.utils.toBN(1000));
+                swapButton.disabled = true;
+                status.innerText = "Processing swap...";
+                if (!fromToken.isNative) {
+                    await approveToken(fromToken.address, amountInWei);
+                }
+                if (fromToken.isNative) {
+                    await router.methods.swapExactETHForTokensSupportingFeeOnTransferTokens(
+                        amountOutMin.toString(),
+                        routes,
+                        account,
+                        deadline
+                    ).send({ from: account, value: amountInWei });
+                } else {
+                    await router.methods.swapExactTokensForETHSupportingFeeOnTransferTokens(
+                        amountInWei.toString(),
+                        amountOutMin.toString(),
+                        routes,
+                        account,
+                        deadline
+                    ).send({ from: account });
+                }
+                status.innerText = "Swap successful!";
+                document.getElementById('fromAmount').value = '';
+                await updateBalances();
+            } catch (error) {
+                console.error("Swap failed:", error);
+                let errorMessage = error.message || "Unknown error";
+                if (error.message.includes("User denied transaction signature")) {
+                    errorMessage = "User denied transaction signature.";
+                } else if (error.message.includes("INSUFFICIENT_OUTPUT_AMOUNT") || error.message.includes("EXCESSIVE_INPUT_AMOUNT")) {
+                    errorMessage = "Swap failed: Price impact or slippage too high.";
+                } else if (error.message.includes("INSUFFICIENT_LIQUIDITY")) {
+                    errorMessage = "Swap failed: Insufficient liquidity in the pool.";
+                }
+                status.innerText = errorMessage;
+            } finally {
+                swapButton.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
